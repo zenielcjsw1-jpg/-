@@ -10,7 +10,7 @@ const stagingArea = document.getElementById("stagingArea");
 const attendanceStagingArea = document.getElementById("attendanceStagingArea");
 
 /* 저장소 키 (다른 코드보다 먼저 정의하여 항상 안전하게 참조 가능) */
-const STORAGE_KEY = "personnelBoardLite_v40";   // 실시간 자동 저장(자동 배치 유지용)
+const STORAGE_KEY = "personnelBoardLite_v41";   // 실시간 자동 저장(자동 배치 유지용)
 const NOTE_KEY = "personnelBoardLite_note";
 const SAVES_KEY = "personnelBoardLite_saves_v39"; // 저장 버튼으로 만든 날짜별 저장 목록
 
@@ -786,14 +786,16 @@ moveToAttendanceStaging(person, false);
 
 
 
-statusMap[person.dataset.id] = "주간";
+const resetStatus = getDefaultStatus(person.dataset.name);
+
+statusMap[person.dataset.id] = resetStatus;
 
 
 updatePersonColor(
 
 person,
 
-"주간"
+resetStatus
 
 );
 
@@ -1082,7 +1084,28 @@ const regularPeople = [];
 const irregularPeople = [];
 
 /* 처음 시작할 때 '비정규'로 설정되는 인원 (그 외는 모두 '정규') */
-const DEFAULT_IRREGULAR_NAMES = ["최성원", "이상훈", "남궁정", "주용진", "신입"];
+const DEFAULT_IRREGULAR_NAMES = ["최성원", "이상훈", "남궁정", "주용진", "신입", "진영삼", "송윤국", "김기영", "양승규", "박수인"];
+
+/* 처음 시작할 때 '출근(주간)'이 아닌 다른 상태로 시작하는 인원 (그 외는 모두 '주간') */
+const DEFAULT_STATUS_BY_NAME = {
+
+"김철균":"1층", "이상목":"1층", "최성원":"1층", "김재욱":"1층",
+
+"이흥노":"석간", "장인택":"석간", "이건철":"석간", "임승현":"석간", "유진우":"석간", "진영삼":"석간",
+
+"양모균":"사무실",
+
+"남궁정":"광역", "심항식":"광역", "김재영":"광역", "김석원":"광역", "송윤국":"광역", "김기영":"광역",
+
+"주용진":"결근"
+
+};
+
+function getDefaultStatus(name){
+
+return DEFAULT_STATUS_BY_NAME[name] || "주간";
+
+}
 
 /* ==========================
    상태 디자인 설정
@@ -1156,9 +1179,11 @@ const WORK_STATUSES = ["주간", "석간", "광역", "1층", "사무실"];
 
 document.querySelectorAll(".person").forEach(person=>{
 
-statusMap[person.dataset.id]="주간";
+const initialStatus = getDefaultStatus(person.dataset.name);
 
-updatePersonColor(person,"주간");
+statusMap[person.dataset.id]=initialStatus;
+
+updatePersonColor(person,initialStatus);
 
 
 /* 정규/비정규 기본값: 지정된 인원은 '비정규', 나머지는 '정규' */
