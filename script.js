@@ -1,5 +1,5 @@
 /* ==========================
-인원현황판 Lite v3.8
+인원현황판 Lite v4.0
 ========================== */
 
 const people = document.querySelectorAll(".person");
@@ -10,7 +10,7 @@ const stagingArea = document.getElementById("stagingArea");
 const attendanceStagingArea = document.getElementById("attendanceStagingArea");
 
 /* 저장소 키 (다른 코드보다 먼저 정의하여 항상 안전하게 참조 가능) */
-const STORAGE_KEY = "personnelBoardLite_v39";   // 실시간 자동 저장(자동 배치 유지용)
+const STORAGE_KEY = "personnelBoardLite_v40";   // 실시간 자동 저장(자동 배치 유지용)
 const NOTE_KEY = "personnelBoardLite_note";
 const SAVES_KEY = "personnelBoardLite_saves_v39"; // 저장 버튼으로 만든 날짜별 저장 목록
 
@@ -1081,6 +1081,9 @@ const employmentMap = {};
 const regularPeople = [];
 const irregularPeople = [];
 
+/* 처음 시작할 때 '비정규'로 설정되는 인원 (그 외는 모두 '정규') */
+const DEFAULT_IRREGULAR_NAMES = ["최성원", "이상훈", "남궁정", "주용진", "신입"];
+
 /* ==========================
    상태 디자인 설정
 ========================== */
@@ -1158,9 +1161,12 @@ statusMap[person.dataset.id]="주간";
 updatePersonColor(person,"주간");
 
 
-/* 정규/비정규 기본값은 '정규' */
+/* 정규/비정규 기본값: 지정된 인원은 '비정규', 나머지는 '정규' */
 
-employmentMap[person.dataset.id]="정규";
+employmentMap[person.dataset.id] =
+DEFAULT_IRREGULAR_NAMES.includes(person.dataset.name)
+? "비정규"
+: "정규";
 
 });
 
@@ -2695,7 +2701,7 @@ console.error("관리자 모드(레이아웃 편집) 초기화 중 오류", err)
 
 
 /* ==========================
-인원 추가 / 삭제 기능 (v3.8 상세 수정)
+인원 추가 / 삭제 기능 (v4.0 상세 수정)
 - 이름표 클릭 팝업 최하단 "삭제" 버튼 → 확인 후 완전히 제거 (퇴사자 처리)
 - 대기 인원 칸 첫 번째 자리 "인원 추가" 버튼 → 이름 입력 시 새 이름표를
   대기 인원 칸에 즉시 배치 (신규 입사자 처리)
